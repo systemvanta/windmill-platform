@@ -2,7 +2,7 @@
 	import { sendUserToast } from '../../utils';
 	import Switch from '../components/Switch.svelte';
 
-	import Modal from './Modal.svelte';
+	import type Modal from './Modal.svelte';
 	import { createEventDispatcher } from 'svelte';
 	import { workspaceStore } from '../../stores';
 	import { WorkspaceService } from '../../gen';
