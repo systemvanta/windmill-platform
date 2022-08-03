@@ -39,7 +39,7 @@
 
 {#if !disabled}
 	<div class="w-full">
-		<div use:popperRef on:mouseenter={open} on:mouseleave={close}>
+		<div use:popperRef on:mouseleave={close}>
 			<slot />
 		</div>
 
