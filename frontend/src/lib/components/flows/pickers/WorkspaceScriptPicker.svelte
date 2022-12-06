@@ -8,6 +8,7 @@
 	import { flip } from 'svelte/animate'
 	import { emptyString, truncateHash } from '$lib/utils'
 	import Toggle from '$lib/components/Toggle.svelte'
+	import NoItemFound from '$lib/components/home/NoItemFound.svelte'
 
 	export let kind: 'script' | 'trigger' | 'approval' | 'failure' = 'script'
 	export let isTemplate: boolean | undefined = undefined
@@ -89,7 +90,7 @@
 			</div>
 		{/if}
 		{#if filter.length > 0 && filteredItems.length == 0}
-			<p class="py-5">No items found</p>
+			<NoItemFound />
 		{/if}
 		<ul class="divide-y divide-gray-200 overflow-auto">
 			{#each filteredItems as { path, hash, summary, description, marked }}
