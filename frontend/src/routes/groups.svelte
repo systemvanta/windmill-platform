@@ -47,6 +47,8 @@
 			requestBody: { name: newGroupName }
 		})
 		loadGroups()
+		editGroupName = newGroupName
+		groupDrawer.openDrawer()
 	}
 
 	$: {
@@ -60,7 +62,7 @@
 
 <Drawer bind:this={groupDrawer}>
 	<DrawerContent title="Group {editGroupName}" on:close={groupDrawer.closeDrawer}>
-		<GroupEditor name={editGroupName} />
+		<GroupEditor on:update={loadGroups} name={editGroupName} />
 	</DrawerContent>
 </Drawer>
 
