@@ -23,7 +23,12 @@
 
 <!-- Buttons -->
 <div class="flex flex-row gap-2">
-	<ButtonPopup size="sm" spacingSize="xl" startIcon={{ icon: faPlus }} href="/flows/add">
+	<ButtonPopup
+		size="sm"
+		spacingSize="xl"
+		startIcon={{ icon: faPlus }}
+		href="/flows/add?nodraft=true"
+	>
 		<svelte:fragment slot="main"
 			>New Flow <Icon data={faBarsStaggered} scale={0.8} class="ml-1.5" />
 		</svelte:fragment>
