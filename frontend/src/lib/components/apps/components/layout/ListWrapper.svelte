@@ -19,7 +19,6 @@
 		} else {
 			inputs[id][index] = value
 		}
-		console.log('foo')
 		dispatch('inputsChange')
 	})
 </script>
