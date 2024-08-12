@@ -1,13 +1,9 @@
 <script lang="ts">
 	import InsertModuleButton from '$lib/components/flows/map/InsertModuleButton.svelte'
 	import type { FlowModule } from '$lib/gen/models/FlowModule'
-	import {
-		getBezierPath,
-		BaseEdge,
-		type Position,
-		EdgeLabelRenderer
-		// @ts-ignore
-	} from '@xyflow/svelte'
+	import { getBezierPath, BaseEdge, type Position, EdgeLabelRenderer } from '@xyflow/svelte'
+	import { getContext } from 'svelte'
+	import type { Writable } from 'svelte/store'
 
 	export let sourceX: number
 	export let sourceY: number
@@ -16,7 +12,6 @@
 	export let targetY: number
 	export let targetPosition: Position
 	export let markerEnd: string | undefined = undefined
-	export let style: string | undefined = undefined
 
 	export let data: {
 		insertable: boolean
@@ -41,10 +36,14 @@
 		targetY - sourceY > 100
 			? `${edgePath} ${getStraightLinePath({ sourceX, sourceY, targetX, targetY })}`
 			: edgePath
+
+	const { useDataflow } = getContext<{
+		useDataflow: Writable<boolean | undefined>
+	}>('FlowGraphContext')
 </script>
 
 <EdgeLabelRenderer>
-	{#if data?.insertable}
+	{#if data?.insertable && !$useDataflow}
 		<div
 			class="edgeButtonContainer nodrag nopan"
 			style:transform="translate(-50%, -50%) translate({labelX}px,{labelY}px)"
@@ -53,7 +52,8 @@
 		</div>
 	{/if}
 </EdgeLabelRenderer>
-<BaseEdge path={completeEdge} {markerEnd} {style} />
+
+<BaseEdge path={completeEdge} {markerEnd} class={$useDataflow ? 'hidden' : ''} />
 
 <style>
 	.edgeButtonContainer {
