@@ -42,7 +42,7 @@
 		itemLabelWrapperClasses,
 		itemButtonWrapperClasses,
 		size = 'md',
-		allowUserInput = false,
+		showPlaceholderOnOpen = false,
 		transformInputSelectedText,
 		groupBy,
 		sortBy,
@@ -76,8 +76,7 @@
 		itemLabelWrapperClasses?: string
 		itemButtonWrapperClasses?: string
 		size?: 'sm' | 'md' | 'lg'
-		/** When true, any text typed by the user becomes the value when the dropdown closes */
-		allowUserInput?: boolean
+		showPlaceholderOnOpen?: boolean
 		transformInputSelectedText?: (text: string) => string
 		groupBy?: (item: Item) => string
 		sortBy?: (a: Item, b: Item) => number
@@ -96,41 +95,18 @@
 	let inputEl: HTMLInputElement | undefined = $state()
 
 	let processedItems: ProcessedItem<Value>[] = $derived.by(() => {
-		let args = { items, createText, filterText, groupBy, onCreateItem, sortBy, currentValue: value }
+		let args = { items, createText, filterText, groupBy, onCreateItem, sortBy }
 		return untrack(() => processItems(args))
 	})
-
-	let valueEntry = $derived(value && processedItems?.find((item) => deepEqual(item.value, value)))
-
-	let rawLabel = $derived(valueEntry?.label ?? getLabel({ value }) ?? '')
-
-	let displayText = $derived(transformInputSelectedText?.(rawLabel) ?? rawLabel)
-
-	let inputValue = $derived(open ? filterText : displayText)
-
-	let hasFilteredItems = $derived(
-		!filterText ||
-			processedItems?.some(
-				(item) => !item.__is_create && item.label?.toLowerCase().includes(filterText.toLowerCase())
-			)
-	)
-
-	let dropdownVisible = $derived(open && (!allowUserInput || hasFilteredItems))
 
 	$effect(() => {
 		if (filterText) open = true
 	})
 	$effect(() => {
-		if (!open) {
-			filterText = ''
-		} else {
-			untrack(() => {
-				if (rawLabel) {
-					filterText = rawLabel
-				}
-			})
-		}
+		if (!open) filterText = ''
 	})
+
+	let valueEntry = $derived(value && processedItems?.find((item) => deepEqual(item.value, value)))
 
 	function setValue(item: ProcessedItem<Value>) {
 		if (item.__is_create && onCreateItem) {
@@ -147,6 +123,11 @@
 		if (onClear) onClear()
 		else value = undefined
 	}
+
+	let inputText = $derived.by(() => {
+		let text = valueEntry?.label ?? getLabel({ value }) ?? ''
+		return transformInputSelectedText?.(text) ?? text
+	})
 </script>
 
 <div
@@ -166,7 +147,7 @@
 				class="bg-transparent text-secondary hover:text-primary"
 				noBg
 				small
-				on:close={clearValue}
+				onClick={clearValue}
 			/>
 		</div>
 	{:else if RightIcon}
@@ -179,8 +160,12 @@
 		{autofocus}
 		{disabled}
 		type="text"
-		value={inputValue}
-		placeholder={loading && !value ? 'Loading...' : placeholder}
+		bind:value={() => (open ? filterText : inputText), (v) => open && (filterText = v)}
+		placeholder={loading && !value
+			? 'Loading...'
+			: value && !showPlaceholderOnOpen
+				? inputText
+				: placeholder}
 		style={containerStyle}
 		class={twMerge(
 			inputBaseClass,
@@ -189,17 +174,16 @@
 			inputBorderClass({ error, forceFocus: open }),
 			'w-full',
 			open ? '' : 'cursor-pointer',
-			'placeholder-hint',
+			// Show value as placeholder when opening the dropdown and the search is empty
+			!value ? 'placeholder-hint' : '!placeholder-primary',
 			(clearable || RightIcon) && !disabled && value ? 'pr-8' : '',
 			inputClass ?? ''
 		)}
 		autocomplete="off"
 		oninput={(e) => {
+			// Explicitly open dropdown if closed and update filterText
 			if (!open) open = true
 			filterText = e.currentTarget.value
-			if (allowUserInput) {
-				value = filterText || undefined
-			}
 		}}
 		onpointerdown={() => (open = true)}
 		bind:this={inputEl}
@@ -208,7 +192,7 @@
 	<SelectDropdown
 		{disablePortal}
 		onSelectValue={setValue}
-		open={dropdownVisible}
+		{open}
 		{processedItems}
 		{value}
 		{disabled}
