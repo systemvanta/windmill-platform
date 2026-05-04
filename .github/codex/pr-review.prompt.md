@@ -9,6 +9,7 @@ Review policy:
 
 Repository context:
 - Read `./.github/codex/pr-review-context.md` for the PR metadata and the exact diff commands to use.
+- If the context file ends with an "Additional reviewer instructions:" section, treat it as extra guidance from the human who triggered this review and follow it.
 - Review only the changes introduced by this PR.
 - Read additional files only when the diff is not enough to validate a finding.
 - Do not modify any files.
